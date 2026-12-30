@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Riepilogo dei progetti pubblici di LuigiImVector su GitHub">
+<title>Portfolio GitHub · LuigiImVector</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--fg:#222;--mut:#5f5f5f;--card:#fff;--line:#ddd;--acc:#a34a2c;--gap:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#181817;--fg:#eee;--mut:#aaa;--card:#242423;--line:#3a3a38;--acc:#e8906f}}
+body{font-family:system-ui;background:var(--bg);color:var(--fg);max-width:960px;margin:auto;padding:16px}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:end}
+label{display:grid;gap:4px;font-size:.9rem}
+label.check{display:flex;align-items:center;padding:8px 0}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.grid{display:grid;gap:var(--gap);margin:16px 0}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+article{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+h2{font-size:1.1rem;margin:0}
+article p{margin:8px 0;flex:1}
+small,footer{color:var(--mut)}
+.links{display:flex;gap:16px;margin-top:8px}
+</style>
+<nav><a href="../">← Progetti</a> · <a href="../../Main-Home/">Main-Home</a></nav>
+<main>
+  <h1>Portfolio GitHub</h1>
+  <p>I progetti pubblici di <a href="https://github.com/LuigiImVector">LuigiImVector</a>.</p>
+  <div class="controls">
+    <label>Cerca<input id="search" type="search"></label>
+    <label>Linguaggio<select id="language"><option value="">Tutti</option></select></label>
+    <label class="check"><input id="forks" type="checkbox" checked> Mostra i fork</label>
+  </div>
+  <p id="status" role="status">Carico i progetti…</p>
+  <div id="list" class="grid"></div>
+</main>
+<footer><small>Dati letti dall'API pubblica di GitHub.</small></footer>
+<script type="module">
+// 30/12/2026, Gigi: elenco letto dall'API di GitHub, così non va aggiornato a mano.
+const USER = 'LuigiImVector';
+// La cache serve perché senza login GitHub concede 60 richieste l'ora per indirizzo IP.
+const CACHE_KEY = 'gigi-portfolio-github:repos';
+const CACHE_MS = 60 * 60 * 1000;
+
+const $ = id => document.getElementById(id);
+const search = $('search'), language = $('language'), forks = $('forks'), status = $('status'), list = $('list');
+let repos = [];
+let notice = '';
+
+const el = (tag, text) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+};
+
+const readCache = () => {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CACHE_KEY));
+    return Array.isArray(cache?.repos) ? cache : null;
+  } catch { return null; }
+};
+
+const writeCache = data => {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), repos: data })); } catch {}
+};
+
+async function fetchRepos() {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const response = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed&page=${page}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const batch = await response.json();
+    all.push(...batch.map(({ name, description, language, fork, archived, stargazers_count, pushed_at, html_url, homepage }) =>
+      ({ name, description, language, fork, archived, stargazers_count, pushed_at, html_url, homepage })));
+    if (batch.length < 100) return all;
+  }
+}
+
+const link = (text, href, name) => {
+  const a = el('a', text);
+  a.href = href;
+  a.setAttribute('aria-label', `${text}: ${name}`);
+  return a;
+};
+
+function createCard(repo) {
+  const card = el('article');
+  const details = [
+    repo.language,
+    `★ ${repo.stargazers_count}`,
+    repo.pushed_at && `ultimo push ${new Date(repo.pushed_at).toLocaleDateString('it-IT')}`,
+    repo.fork && 'fork',
+    repo.archived && 'archiviato'
+  ].filter(Boolean).join(' · ');
+  const links = el('div');
+  links.className = 'links';
+  links.append(link('Codice', repo.html_url, repo.name));
+  // homepage è testo libero: si accettano solo indirizzi web, mai "javascript:"
+  if (/^https?:\/\//i.test(repo.homepage ?? '')) links.append(link('Sito', repo.homepage, repo.name));
+  card.append(el('h2', repo.name), el('p', repo.description || 'Nessuna descrizione.'), el('small', details), links);
+  return card;
+}
+
+function render() {
+  const query = search.value.trim().toLowerCase();
+  const visible = repos.filter(repo =>
+    (forks.checked || !repo.fork) &&
+    (!language.value || repo.language === language.value) &&
+    `${repo.name} ${repo.description ?? ''}`.toLowerCase().includes(query));
+  list.replaceChildren(...visible.map(createCard));
+  const stars = visible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
+  status.textContent = `${visible.length} progetti su ${repos.length} · ★ ${stars}${notice}`;
+}
+
+function fillLanguages() {
+  const names = [...new Set(repos.map(repo => repo.language).filter(Boolean))].sort();
+  language.append(...names.map(name => new Option(name, name)));
+}
+
+async function load() {
+  const cache = readCache();
+  if (cache && Date.now() - cache.time < CACHE_MS) {
+    repos = cache.repos;
+  } else {
+    try {
+      repos = await fetchRepos();
+      writeCache(repos);
+    } catch (error) {
+      console.error(error);
+      if (!cache) {
+        status.textContent = 'Non riesco a leggere i progetti da GitHub. Riprova più tardi.';
+        return;
+      }
+      repos = cache.repos;
+      notice = ' · dati salvati in precedenza';
+    }
+  }
+  fillLanguages();
+  [search, language, forks].forEach(control => control.addEventListener('input', render));
+  render();
+}
+
+load();
+</script>
+</html>

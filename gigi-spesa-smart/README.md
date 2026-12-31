@@ -13,6 +13,12 @@ Trova i supermercati vicini a una via o a un CAP italiano e apre la pagina volan
 Il workflow `.github/workflows/pages.yml` genera `config.js` dal secret `GEOAPIFY_KEY`.
 La chiave è comunque visibile nel browser: in futuro passerà da un proxy backend.
 
+## Volantini PDF
+
+`scripts/update-flyers.mjs` gira in GitHub Actions a ogni pubblicazione e una volta al giorno,
+e scrive `data/flyers-live.json`. In locale: `node scripts/update-flyers.mjs`.
+Oggi copre Decò e Despar in Sicilia; per le altre catene resta il link al sito.
+
 ## Struttura
 
 - `css/`: `tokens.css` (colori e spazi), `base.css`, `components.css`

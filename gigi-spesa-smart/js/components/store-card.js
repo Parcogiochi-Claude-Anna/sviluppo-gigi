@@ -10,6 +10,13 @@ const formatDistance = (meters) =>
     ? `${Math.round(meters)} m`
     : `${(meters / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 })} km`;
 
+function flyerLabel({ official, chain, isPdf, to }) {
+  if (!official) return 'Cerca il volantino su DoveConviene';
+  if (!isPdf) return `Volantino ${chain}`;
+  const until = to ? ` (fino al ${to.slice(8)}/${to.slice(5, 7)})` : '';
+  return `PDF volantino ${chain}${until}`;
+}
+
 export function createStoreCard(store, flyer) {
   const card = element('li', '', 'store-card');
   card.append(element('h3', store.name));
@@ -18,11 +25,7 @@ export function createStoreCard(store, flyer) {
   }
   card.append(element('p', store.address));
 
-  const link = element(
-    'a',
-    flyer.official ? `Volantino ${flyer.chain}` : 'Cerca il volantino su DoveConviene',
-    'button'
-  );
+  const link = element('a', flyerLabel(flyer), 'button');
   link.href = flyer.url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';

@@ -2,8 +2,8 @@
   "titolo": "Spesa Smart",
   "autore": "Gigi",
   "data": "31/12/2026",
-  "versione": "1.1",
+  "versione": "1.2",
   "stato": "in prova",
   "descrizione": "Trova i supermercati vicini e apri i loro volantini",
-  "modifica": "Corretti i suggerimenti duplicati con CAP errato"
+  "modifica": "PDF dei volantini Decò e Despar in Sicilia"
 }

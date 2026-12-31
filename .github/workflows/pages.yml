@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * *' # ogni giorno, per aggiornare i volantini (orario UTC)
 
 permissions:
   contents: read
@@ -29,6 +31,10 @@ jobs:
           test -n "$GEOAPIFY_KEY" || { echo "Secret GEOAPIFY_KEY mancante"; exit 1; }
           mkdir -p gigi-spesa-smart/js
           printf "export const GEOAPIFY_KEY = '%s';\n" "$GEOAPIFY_KEY" > gigi-spesa-smart/js/config.js
+
+      - name: Aggiorna i volantini
+        run: node gigi-spesa-smart/scripts/update-flyers.mjs
+        continue-on-error: true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5

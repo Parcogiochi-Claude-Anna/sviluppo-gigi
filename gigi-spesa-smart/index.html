@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Trova i supermercati vicino a casa e apri i loro volantini."
+    />
+    <title>Spesa Smart</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header class="awning">
+      <div class="container">
+        <h1>Spesa Smart</h1>
+        <p>Trova i supermercati vicino a te e sfoglia i loro volantini.</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <form id="search-form" class="panel" novalidate>
+        <div class="field">
+          <label for="address">Dove abiti? Scrivi la via o il CAP</label>
+          <div class="combobox">
+            <input
+              id="address"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="suggestions"
+              aria-describedby="address-hint form-error"
+              autocomplete="off"
+              placeholder="Es. Via Etnea, Catania"
+            />
+            <ul
+              id="suggestions"
+              class="suggestions"
+              role="listbox"
+              aria-label="Indirizzi suggeriti"
+              hidden
+            ></ul>
+          </div>
+          <p id="address-hint" class="hint">
+            Tocca un suggerimento per scegliere l'indirizzo giusto.
+          </p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Quanto lontano vuoi cercare?</legend>
+          <div class="chips">
+            <label class="chip"
+              ><input type="radio" name="radius" value="1" /><span>1 km</span></label
+            >
+            <label class="chip"
+              ><input type="radio" name="radius" value="2" checked /><span>2 km</span></label
+            >
+            <label class="chip"
+              ><input type="radio" name="radius" value="5" /><span>5 km</span></label
+            >
+            <label class="chip"
+              ><input type="radio" name="radius" value="10" /><span>10 km</span></label
+            >
+          </div>
+        </fieldset>
+
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" class="button">Cerca supermercati</button>
+      </form>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title" hidden>Supermercati vicini</h2>
+        <p id="status" class="status" role="status"></p>
+        <ul id="results" class="store-list"></ul>
+      </section>
+    </main>
+
+    <footer class="container">
+      <p>
+        L'indirizzo che scrivi viene inviato a Geoapify per la ricerca. L'ultima ricerca resta solo
+        in questa scheda del browser. Le distanze sono in linea d'aria.
+      </p>
+      <p>
+        <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Powered by Geoapify</a> ·
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+          >© OpenStreetMap contributors</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

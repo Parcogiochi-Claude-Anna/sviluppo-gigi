@@ -1,0 +1,241 @@
+/* Tenda del mercato */
+.awning {
+  position: relative;
+  padding-block: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: repeating-linear-gradient(90deg, var(--coral) 0 2rem, var(--blush) 2rem 4rem);
+  color: var(--ink);
+}
+
+.awning::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1rem;
+  background:
+    radial-gradient(circle at 1rem 0, var(--coral) 1rem, transparent 1.05rem) 0 0 / 4rem 1rem
+      repeat-x,
+    radial-gradient(circle at 3rem 0, var(--blush) 1rem, transparent 1.05rem) 0 0 / 4rem 1rem
+      repeat-x;
+}
+
+/* Il testo sta su un fondo pieno per restare leggibile sopra le righe */
+.awning .container {
+  padding: var(--space-2);
+  background: var(--cream);
+  border-radius: var(--radius);
+}
+
+.awning p {
+  margin: 0;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  background: var(--surface);
+  border: 2px solid var(--sage);
+  border-radius: var(--radius);
+}
+
+.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field label,
+.field legend {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.combobox {
+  position: relative;
+}
+
+.combobox input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-2);
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--sage);
+  border-radius: 0.75rem;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 2px solid var(--sage);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.suggestions li {
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.suggestions li:hover,
+.suggestions li[aria-selected='true'] {
+  background: var(--blush);
+  color: var(--ink);
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.error:empty {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+}
+
+.chip span {
+  display: grid;
+  place-items: center;
+  min-width: 4.5rem;
+  min-height: var(--target);
+  border: 2px solid var(--sage);
+  border-radius: 99rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.chip input:checked + span {
+  background: var(--sage);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.chip input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-3);
+  background: var(--honey);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 99rem;
+  box-shadow: 0 4px 0 var(--ink);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#results-title {
+  margin-top: var(--space-4);
+}
+
+.status:empty {
+  display: none;
+}
+
+.store-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* Cartellino del prezzo, con il foro in alto */
+.store-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 3rem var(--space-2) var(--space-3);
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--sage);
+  border-radius: 2.5rem 2.5rem var(--radius) var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.store-card::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  left: calc(50% - 0.6rem);
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--bg);
+  border: 2px solid var(--sage);
+  border-radius: 50%;
+}
+
+.store-card h3,
+.store-card p {
+  margin: 0;
+}
+
+.store-card .distance {
+  padding: 0.25rem 0.75rem;
+  background: var(--honey);
+  color: var(--ink);
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+
+.store-card .button {
+  margin-top: auto;
+  align-self: stretch;
+}
+
+@media (min-width: 40rem) {
+  .panel {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .panel > .button {
+    justify-self: start;
+  }
+
+  .store-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

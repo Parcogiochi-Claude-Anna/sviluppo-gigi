@@ -1,0 +1,9 @@
+{
+  "titolo": "Spesa Smart",
+  "autore": "Gigi",
+  "data": "31/12/2026",
+  "versione": "1.0",
+  "stato": "in prova",
+  "descrizione": "Trova i supermercati vicini e apri i loro volantini",
+  "modifica": "Prima versione: ricerca per via o CAP e raggio"
+}

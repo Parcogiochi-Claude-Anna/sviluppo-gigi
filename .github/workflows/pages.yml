@@ -1,0 +1,38 @@
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Genera config.js
+        env:
+          GEOAPIFY_KEY: ${{ secrets.GEOAPIFY_KEY }}
+        run: |
+          test -n "$GEOAPIFY_KEY" || { echo "Secret GEOAPIFY_KEY mancante"; exit 1; }
+          mkdir -p gigi-spesa-smart/js
+          printf "export const GEOAPIFY_KEY = '%s';\n" "$GEOAPIFY_KEY" > gigi-spesa-smart/js/config.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5

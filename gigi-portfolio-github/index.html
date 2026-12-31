@@ -14,12 +14,13 @@ a{color:var(--acc)}
 label{display:grid;gap:4px;font-size:.9rem}
 label.check{display:flex;align-items:center;padding:8px 0}
 input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
-.grid{display:grid;gap:var(--gap);margin:16px 0}
+.grid{display:grid;gap:var(--gap);margin:16px 0;align-items:start}
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
-article{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
 h2{font-size:1.1rem;margin:0}
 article img{width:100%;height:auto;border-radius:8px;margin-bottom:10px}
-article p{margin:8px 0;flex:1}
+article p{margin:8px 0}
+article small{display:block}
 small,footer{color:var(--mut)}
 .links{display:flex;gap:16px;margin-top:8px}
 </style>
@@ -170,12 +171,16 @@ function createCard(repo) {
   return card;
 }
 
+const hasImage = repo => Boolean(DETAILS[repo.name]?.image);
+
 function render() {
   const query = search.value.trim().toLowerCase();
   const visible = repos.filter(repo =>
     (forks.checked || !repo.fork) &&
     (!language.value || languagesOf(repo).includes(language.value)) &&
     `${repo.name} ${repo.description ?? ''} ${DETAILS[repo.name]?.text ?? ''}`.toLowerCase().includes(query));
+  // Prima i progetti con anteprima; a parità resta l'ordine di GitHub (ultimo push).
+  visible.sort((a, b) => hasImage(b) - hasImage(a));
   list.replaceChildren(...visible.map(createCard));
   const stars = visible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
   status.textContent = `${visible.length} progetti su ${repos.length} · ★ ${stars}${notice}`;

@@ -2,8 +2,8 @@
   "titolo": "Portfolio GitHub",
   "autore": "Gigi",
   "data": "31/12/2026",
-  "versione": "1.1",
+  "versione": "1.2",
   "stato": "in prova",
   "descrizione": "Riepilogo dei progetti GitHub pubblici, aggiornato in automatico",
-  "modifica": "Descrizioni migliori, linguaggi principali e anteprime dei progetti"
+  "modifica": "Prima i progetti con immagine; corretto lo spazio vuoto nelle schede"
 }

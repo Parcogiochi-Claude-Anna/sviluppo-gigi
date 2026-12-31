@@ -1,0 +1,35 @@
+:root {
+  --honey: #f6bd60;
+  --cream: #f7ede2;
+  --blush: #f5cac3;
+  --sage: #84a59d;
+  --coral: #f28482;
+  --ink: #2b2523;
+
+  --bg: var(--cream);
+  --surface: #fffaf5;
+  --text: var(--ink);
+  --muted: #5a4f4a;
+  --link: #7a2e2c;
+  --error: #8f2422;
+  --focus: var(--ink);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --radius: 1rem;
+  --target: 3rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1b19;
+    --surface: #2d2825;
+    --text: var(--cream);
+    --muted: #d3c6bb;
+    --link: var(--blush);
+    --error: var(--blush);
+    --focus: var(--honey);
+  }
+}

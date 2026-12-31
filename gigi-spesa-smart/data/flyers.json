@@ -1,0 +1,38 @@
+{
+  "fallbackUrl": "https://www.doveconviene.it/",
+  "chains": [
+    { "name": "Conad", "aliases": ["conad"], "url": "https://www.conad.it/ricerca-negozi" },
+    {
+      "name": "Lidl",
+      "aliases": ["lidl"],
+      "url": "https://www.lidl.it/c/i-nostri-volantini/s10018048"
+    },
+    { "name": "Eurospin", "aliases": ["eurospin"], "url": "https://www.eurospin.it/promozioni/" },
+    { "name": "MD", "aliases": ["md"], "url": "https://www.mdspa.it/" },
+    {
+      "name": "Decò",
+      "aliases": ["deco"],
+      "url": "https://www.supermercatideco.it/web/sfogliaVolantinoExtra4.aspx",
+      "byRegion": { "Sicilia": "https://supermercatideco.gruppoarena.it/volantini/" }
+    },
+    { "name": "Carrefour", "aliases": ["carrefour"], "url": "https://www.carrefour.it/volantino/" },
+    {
+      "name": "Despar",
+      "aliases": ["despar", "eurospar", "interspar"],
+      "url": "https://www.despar.it/it/i-nostri-punti-vendita/despar/"
+    },
+    { "name": "Coop", "aliases": ["coop", "ipercoop"], "url": "https://www.coop.it/" },
+    { "name": "Crai", "aliases": ["crai"], "url": "https://crai.it/" },
+    {
+      "name": "Penny",
+      "aliases": ["penny", "penny market"],
+      "url": "https://www.penny.it/offerte"
+    },
+    {
+      "name": "Esselunga",
+      "aliases": ["esselunga"],
+      "url": "https://www.esselunga.it/it-it/promozioni/volantini.html"
+    },
+    { "name": "Aldi", "aliases": ["aldi"], "url": "https://www.aldi.it/it/volantino-online.html" }
+  ]
+}

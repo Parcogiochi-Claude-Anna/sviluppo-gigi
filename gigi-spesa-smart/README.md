@@ -17,7 +17,8 @@ La chiave è comunque visibile nel browser: in futuro passerà da un proxy backe
 
 `scripts/update-flyers.mjs` gira in GitHub Actions a ogni pubblicazione e una volta al giorno,
 e scrive `data/flyers-live.json`. In locale: `node scripts/update-flyers.mjs`.
-Oggi copre Decò e Despar in Sicilia; per le altre catene resta il link al sito.
+Automatici: Decò e Despar (Sicilia), Aldi ed Eurospin. Per le altre catene resta il link al sito.
+Lo script usa Playwright; in locale va prima installato con `npm install --no-save playwright@1`.
 
 ## Struttura
 

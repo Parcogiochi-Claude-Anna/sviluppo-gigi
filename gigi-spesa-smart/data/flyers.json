@@ -1,11 +1,23 @@
 {
   "fallbackUrl": "https://www.doveconviene.it/",
   "chains": [
-    { "name": "Conad", "aliases": ["conad"], "url": "https://www.conad.it/ricerca-negozi" },
+    {
+      "name": "Conad",
+      "aliases": ["conad"],
+      "url": "https://www.conad.it/ricerca-negozi",
+      "byRegion": {
+        "Sicilia": "https://www.conad.it/landing-page-pac2000a/sfoglia-i-nuovi-volantini-conad-in-sicilia"
+      }
+    },
+    {
+      "name": "Pam",
+      "aliases": ["pam", "panorama"],
+      "url": "https://www.pampanorama.it/volantini"
+    },
     {
       "name": "Lidl",
       "aliases": ["lidl"],
-      "url": "https://www.lidl.it/c/i-nostri-volantini/s10018048"
+      "url": "https://www.lidl.it/c/volantino-lidl/s10018048"
     },
     { "name": "Eurospin", "aliases": ["eurospin"], "url": "https://www.eurospin.it/promozioni/" },
     { "name": "MD", "aliases": ["md"], "url": "https://www.mdspa.it/" },

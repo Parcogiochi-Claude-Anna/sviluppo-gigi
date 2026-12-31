@@ -22,7 +22,7 @@ async function loadPdfs() {
   }
 }
 
-// 31/12/2026, Gigi: sceglie il PDF valido oggi per catena, regione e formato del negozio.
+// 31/12/2026, Gigi: sceglie il volantino valido oggi per catena, regione e formato del negozio.
 // Per Eurospar e Interspar non si usa il volantino Despar, che è di un altro formato.
 function findPdf(store, chainName, words, pdfs) {
   if (chainName === 'Despar' && / (eurospar|interspar) /.test(words)) return undefined;
@@ -32,10 +32,11 @@ function findPdf(store, chainName, words, pdfs) {
   return pdfs.find(
     (pdf) =>
       pdf.chain === chainName &&
-      pdf.region === store.region &&
-      pdf.format === format &&
+      (!pdf.region || pdf.region === store.region) &&
+      (!pdf.format || pdf.format === format) &&
       (!pdf.from || pdf.from <= today) &&
-      (!pdf.to || pdf.to >= today)
+      (!pdf.to || pdf.to >= today) &&
+      (!pdf.expires || pdf.expires >= today)
   );
 }
 
@@ -49,6 +50,14 @@ export function findFlyer(store, { chains, fallbackUrl, pdfs }) {
 
   if (!chain) return { url: fallbackUrl, official: false };
   const pdf = findPdf(store, chain.name, words, pdfs);
-  if (pdf) return { url: pdf.url, official: true, chain: chain.name, isPdf: true, to: pdf.to };
+  if (pdf)
+    return {
+      url: pdf.url,
+      official: true,
+      chain: chain.name,
+      isPdf: /\.pdf(\?|$)/i.test(pdf.url),
+      direct: true,
+      to: pdf.to,
+    };
   return { url: chain.byRegion?.[store.region] ?? chain.url, official: true, chain: chain.name };
 }

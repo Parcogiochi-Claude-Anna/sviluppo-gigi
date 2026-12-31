@@ -33,8 +33,14 @@ jobs:
           printf "export const GEOAPIFY_KEY = '%s';\n" "$GEOAPIFY_KEY" > gigi-spesa-smart/js/config.js
 
       - name: Aggiorna i volantini
-        run: node gigi-spesa-smart/scripts/update-flyers.mjs
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node gigi-spesa-smart/scripts/update-flyers.mjs
         continue-on-error: true
+
+      # Le dipendenze servono solo allo script e non vanno pubblicate
+      - run: rm -rf node_modules
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5

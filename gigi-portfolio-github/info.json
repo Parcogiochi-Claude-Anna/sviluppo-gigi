@@ -1,9 +1,9 @@
 {
   "titolo": "Portfolio GitHub",
   "autore": "Gigi",
-  "data": "30/12/2026",
-  "versione": "1.0",
+  "data": "31/12/2026",
+  "versione": "1.1",
   "stato": "in prova",
   "descrizione": "Riepilogo dei progetti GitHub pubblici, aggiornato in automatico",
-  "modifica": "Prima versione"
+  "modifica": "Descrizioni migliori, linguaggi principali e anteprime dei progetti"
 }

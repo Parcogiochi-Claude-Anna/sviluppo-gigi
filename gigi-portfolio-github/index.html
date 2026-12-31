@@ -18,6 +18,7 @@ input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
 article{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
 h2{font-size:1.1rem;margin:0}
+article img{width:100%;height:auto;border-radius:8px;margin-bottom:10px}
 article p{margin:8px 0;flex:1}
 small,footer{color:var(--mut)}
 .links{display:flex;gap:16px;margin-top:8px}
@@ -32,9 +33,10 @@ small,footer{color:var(--mut)}
     <label class="check"><input id="forks" type="checkbox" checked> Mostra i fork</label>
   </div>
   <p id="status" role="status">Carico i progetti…</p>
+  <p id="summary"></p>
   <div id="list" class="grid"></div>
 </main>
-<footer><small>Dati letti dall'API pubblica di GitHub.</small></footer>
+<footer><small>Elenco, stelle e date dall'API pubblica di GitHub; descrizioni e linguaggi dai file dei repository (31/12/2026).</small></footer>
 <script type="module">
 // 30/12/2026, Gigi: elenco letto dall'API di GitHub, così non va aggiornato a mano.
 const USER = 'LuigiImVector';
@@ -42,8 +44,65 @@ const USER = 'LuigiImVector';
 const CACHE_KEY = 'gigi-portfolio-github:repos';
 const CACHE_MS = 60 * 60 * 1000;
 
+// 31/12/2026, Gigi: descrizioni, linguaggi e immagini presi dalla documentazione e dai file dei repository.
+// Sono fissi per non fare una richiesta API per ogni progetto; chi non è in elenco usa i dati di GitHub.
+// Le percentuali sono calcolate sui byte del codice, escluse le librerie.
+const DETAILS = {
+  Socus: {
+    text: 'Sito per la lettura veloce: inserisci un testo, scegli la velocità in parole al minuto e inizia a leggere. Il nome unisce “Stay Focused”.',
+    languages: [['CSS', 46], ['JavaScript', 30], ['HTML', 25]], image: 'socus'
+  },
+  Gym: {
+    text: 'Timer per gli allenamenti con tempo, pausa e ripetizioni. Nato nell’estate 2020 come primo sito serio; contiene anche login e registrazione in PHP, non completati.',
+    languages: [['JavaScript', 34], ['CSS', 32], ['HTML', 23], ['PHP', 11]], image: 'gym'
+  },
+  ErGiochetto: {
+    text: 'Gioco parodia da browser, controllato con le frecce, realizzato nell’aprile 2021 in meno di una settimana senza framework né librerie.',
+    languages: [['JavaScript', 59], ['HTML', 24], ['CSS', 17]], image: 'er-giochetto'
+  },
+  'github-badge': {
+    text: 'Badge SVG per i README che mostrano da quanti anni programmi, in sei colori.',
+    languages: [['JavaScript', 91], ['HTML', 9]], image: 'github-badge'
+  },
+  portfolio: {
+    text: 'Il sito portfolio personale, con le schede dei progetti: grafica ideata in Adobe XD e sito realizzato in circa una settimana.',
+    languages: [['HTML', 59], ['CSS', 35], ['JavaScript', 5]], image: 'portfolio'
+  },
+  scrnsht: {
+    text: 'Interfaccia web in Angular per ottenere screenshot personalizzati di siti, pensata per affiancare capture-website-api. Lavori in corso.',
+    languages: [['TypeScript', 66], ['CSS', 15], ['HTML', 14], ['JavaScript', 5]], image: 'scrnsht'
+  },
+  'capture-website-api': {
+    text: 'API Node.js che, dato l’indirizzo di un sito, ne restituisce uno screenshot a 1920×1080.',
+    languages: [['JavaScript', 100]]
+  },
+  'freeprogrammingbooks-bot': {
+    text: 'Bot Telegram non ufficiale di free-programming-books: permette di scegliere una categoria, vederne l’indice e cercare risorse gratuite. Usa Flask e PostgreSQL.',
+    languages: [['Python', 99], ['SQL', 1]]
+  },
+  Appunti: {
+    text: 'Appunti di informatica presi con Obsidian (Angular, C++, Java, sviluppo web e altro), con esempi di codice.',
+    languages: [['HTML', 56], ['C++', 16], ['CSS', 13], ['JavaScript', 7], ['Java', 6]]
+  },
+  'i-saver': {
+    text: 'Prototipo di un sito per salvare file, con un piccolo strumento che conta le lettere “r” in un testo.',
+    languages: [['HTML', 65], ['JavaScript', 35]]
+  },
+  sad: {
+    text: 'Esperimento di animazioni allo scorrimento della pagina con Intersection Observer.',
+    languages: [['HTML', 84], ['JavaScript', 10], ['CSS', 5]]
+  },
+  LuigiImVector: {
+    text: 'Il README del profilo GitHub: presentazione, strumenti conosciuti e contatti.',
+    languages: []
+  }
+};
+
+const languagesOf = repo => DETAILS[repo.name]?.languages.map(([name]) => name)
+  ?? [repo.language].filter(Boolean);
+
 const $ = id => document.getElementById(id);
-const search = $('search'), language = $('language'), forks = $('forks'), status = $('status'), list = $('list');
+const search = $('search'), language = $('language'), forks = $('forks'), status = $('status'), list = $('list'), summary = $('summary');
 let repos = [];
 let notice = '';
 
@@ -85,8 +144,16 @@ const link = (text, href, name) => {
 
 function createCard(repo) {
   const card = el('article');
+  const extra = DETAILS[repo.name];
+  if (extra?.image) {
+    const img = el('img');
+    Object.assign(img, { src: `img/${extra.image}.jpg`, alt: `Anteprima di ${repo.name}`, width: 640, height: 360, loading: 'lazy' });
+    card.append(img);
+  }
+  const languages = extra
+    ? extra.languages.map(([name, percent]) => `${name} ${percent}%`).join(', ')
+    : repo.language;
   const details = [
-    repo.language,
     `★ ${repo.stargazers_count}`,
     repo.pushed_at && `ultimo push ${new Date(repo.pushed_at).toLocaleDateString('it-IT')}`,
     repo.fork && 'fork',
@@ -97,7 +164,9 @@ function createCard(repo) {
   links.append(link('Codice', repo.html_url, repo.name));
   // homepage è testo libero: si accettano solo indirizzi web, mai "javascript:"
   if (/^https?:\/\//i.test(repo.homepage ?? '')) links.append(link('Sito', repo.homepage, repo.name));
-  card.append(el('h2', repo.name), el('p', repo.description || 'Nessuna descrizione.'), el('small', details), links);
+  card.append(el('h2', repo.name), el('p', extra?.text || repo.description || 'Nessuna descrizione.'));
+  if (languages) card.append(el('small', `Linguaggi: ${languages}`));
+  card.append(el('small', details), links);
   return card;
 }
 
@@ -105,15 +174,24 @@ function render() {
   const query = search.value.trim().toLowerCase();
   const visible = repos.filter(repo =>
     (forks.checked || !repo.fork) &&
-    (!language.value || repo.language === language.value) &&
-    `${repo.name} ${repo.description ?? ''}`.toLowerCase().includes(query));
+    (!language.value || languagesOf(repo).includes(language.value)) &&
+    `${repo.name} ${repo.description ?? ''} ${DETAILS[repo.name]?.text ?? ''}`.toLowerCase().includes(query));
   list.replaceChildren(...visible.map(createCard));
   const stars = visible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
   status.textContent = `${visible.length} progetti su ${repos.length} · ★ ${stars}${notice}`;
+  summary.textContent = summarize(visible);
+}
+
+// Conta in quanti progetti compare ogni linguaggio e tiene i primi cinque.
+function summarize(projects) {
+  const counts = new Map();
+  projects.flatMap(languagesOf).forEach(name => counts.set(name, (counts.get(name) ?? 0) + 1));
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return top.length ? `Linguaggi più usati: ${top.map(([name, n]) => `${name} (${n})`).join(', ')}` : '';
 }
 
 function fillLanguages() {
-  const names = [...new Set(repos.map(repo => repo.language).filter(Boolean))].sort();
+  const names = [...new Set(repos.flatMap(languagesOf))].sort();
   language.append(...names.map(name => new Option(name, name)));
 }
 

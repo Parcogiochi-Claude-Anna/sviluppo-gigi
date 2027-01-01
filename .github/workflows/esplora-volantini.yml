@@ -1,0 +1,30 @@
+name: Esplora volantini
+
+on:
+  push:
+    branches: [esplora/volantini]
+    paths: ['.github/esplora/*.py', '.github/workflows/esplora-volantini.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  esplora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Raccoglie i link
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node gigi-spesa-smart/scripts/update-flyers.mjs
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: python3 .github/esplora/testo.py
+      - name: Salva il rapporto
+        run: |
+          git config user.name "LuigiImVector"
+          git config user.email "59611597+LuigiImVector@users.noreply.github.com"
+          git add .github/esplora/testo.json
+          git commit -m "gigi-spesa-smart: rapporto sul testo dei PDF" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push
